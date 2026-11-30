@@ -128,6 +128,30 @@ def cleanup_failed_run():
     return not left
 
 
+def remote_has_head():
+    # ★push が時間切れ・エラーでも、実は origin に届いていることがある（2026-11-30 152で起きた）。
+    #   手元の HEAD と origin の同じ枝の先頭が同じなら「届いた」とみなす。
+    try:
+        br = run(["/usr/bin/git", "rev-parse", "--abbrev-ref", "HEAD"], 30).strip()
+        head = run(["/usr/bin/git", "rev-parse", "HEAD"], 30).strip()
+        out = run(["/usr/bin/git", "ls-remote", "origin", f"refs/heads/{br}"], 90).split()
+        return bool(out) and out[0] == head
+    except Exception as ex:
+        log(f"  （origin の確認にも失敗: {ex}）")
+        return False
+
+
+def push_checked():
+    # push して、失敗に見えたら origin を見て本当に失敗かを確かめる。届いていなければ例外を投げ直す。
+    try:
+        push_checked()
+    except Exception as ex:
+        if remote_has_head():
+            log(f"  ・push はエラーに見えたが origin に届いていた（{str(ex)[:120]}）→ 成功として続ける")
+            return
+        raise
+
+
 def published_today(today):
     if not os.path.exists(LOG):
         return False
@@ -160,6 +184,14 @@ def main():
         notify(f"{sl} を公開できませんでした（未コミットの変更あり）"); return 1
     try:
         run(["/usr/bin/git", "pull", "--ff-only", "-q"], 120)
+        # ★前の回のコミットが push できずに残っていたら、新しい記事は足さずに、それだけ出して終わる
+        #   （残ったまま次を足すと、2本まとめて公開になる。2026-11-30 に起きかけた）
+        ahead = int(run(["/usr/bin/git", "rev-list", "--count", "@{u}..HEAD"], 60).strip() or 0)
+        if ahead:
+            subj = run(["/usr/bin/git", "log", "-1", "--format=%s"], 30).strip()
+            push_checked()
+            log(f"◎ 公開（前の回の残りを push）{subj}")
+            notify("前の回で push できなかった記事を出しました。新しい記事は明日です"); return 0
         # 1) 図解をコピー
         os.makedirs(f"images/{e['imgdir']}", exist_ok=True)
         for fn in e["figs"]:
