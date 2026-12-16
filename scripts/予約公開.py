@@ -144,7 +144,7 @@ def remote_has_head():
 def push_checked():
     # push して、失敗に見えたら origin を見て本当に失敗かを確かめる。届いていなければ例外を投げ直す。
     try:
-        push_checked()
+        run(["/usr/bin/git", "push", "-q", "origin", "HEAD"], 300)
     except Exception as ex:
         if remote_has_head():
             log(f"  ・push はエラーに見えたが origin に届いていた（{str(ex)[:120]}）→ 成功として続ける")
@@ -211,6 +211,12 @@ def main():
         run([PY, "scripts/add_aff.py", e["aff"]], 300)
         run([PY, "scripts/add_ga4.py"], 300)
         run([PY, "scripts/add_adsense.py", "pub-7926543135818453", "--all"], 300)
+        try:  # 畑の写真（登録があれば入れる。写真で失敗しても公開は止めない）
+            out = run([PY, "scripts/add_photos.py", sl], 60).strip()
+            if out:
+                log("  写真 " + out)
+        except Exception as ex:
+            log(f"  ★写真を入れられなかった（公開は続ける）: {str(ex)[:200]}")
         run([PY, "scripts/add_img_size.py"], 600)
         run([PY, "scripts/make_thumbs.py"], 900)
         run([PY, "scripts/build.py"], 900)
@@ -229,7 +235,7 @@ def main():
              "search-index.json", "scripts/articles.json", "記事設定"], 120)
         run(["/usr/bin/git", "commit", "-q", "-m",
              f"{e.get('title_short', sl)}をブログに追加：{sl}（予約公開）\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"], 120)
-        run(["/usr/bin/git", "push", "-q", "origin", "HEAD"], 300)
+        push_checked()
     except Exception as ex:
         log(f"✕ {sl} の公開に失敗: {ex}")
         try:

@@ -162,6 +162,8 @@ def main(src, slug):
         print(f"   図を{k}枚補充")
     for s2 in ("add_img_size.py", "png2webp.py", "build.py"):
         subprocess.run([sys.executable, os.path.join(ROOT, "scripts", s2)], stdout=subprocess.DEVNULL)
+    # 本文ごと消えた畑の写真を、記事設定/_畑の写真.json から入れ直す（2026-12-16）
+    subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "add_photos.py"), slug], check=True, timeout=60)
     print(f"◎ 本文を差し替えました: {dst}")
     print(f"   退避: /tmp/{slug}.html.bak-swap")
     return 0
