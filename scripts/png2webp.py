@@ -36,6 +36,7 @@ def rewrite():
         s = re.sub(r'(src="\.\./images/[^"]+)\.png"', r'\1.webp"', s)
         s = re.sub(r'(src="images/[^"]+)\.png"',      r'\1.webp"', s)
         s = re.sub(r'(og:image" content="[^"]+images/[^"]+)\.png"', r'\1.webp"', s)
+        s = re.sub(r'("image":\s*"[^"]+images/[^"]+)\.png"', r'\1.webp"', s)  # 検索エンジン用(JSON-LD)の画像・2026-12-23追加
         if s != o:
             open(f, 'w').write(s); changed += 1
     p = 'scripts/articles.json'
