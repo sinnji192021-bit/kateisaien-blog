@@ -227,6 +227,11 @@ def main():
                 if not x.startswith("http") and not os.path.exists(os.path.join("articles", urllib.parse.unquote(x)))]
         checks = {"画像の欠け": not miss, "GA4": "G-69D04PPM8P" in html, "広告": "adsbygoogle" in html,
                   "目次": 'class="toc' in html, "楽天": "me_id=" in html, "div": html.count("<div") == html.count("</div>")}
+        sys.path.insert(0, "scripts")
+        from check_empty import empty_heads  # 見出しだけの章・「未執筆」が残っていないか
+        emp = empty_heads(html); checks["空の章"] = not emp
+        if emp:
+            log(f"  空の章: {emp[:5]}")
         bad = [k for k, v in checks.items() if not v]
         if bad:
             raise RuntimeError(f"点検で不合格: {bad} {miss[:3]}")
