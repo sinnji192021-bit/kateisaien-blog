@@ -164,7 +164,7 @@ def build(cfg):
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/style.css">
 <script type="application/ld+json">
-{{"@context":"https://schema.org","@type":"BlogPosting","headline":{json.dumps(re.sub(r'[【】「」🌱🍓🍂❄️🧄🧅🥬🥕]', '', title), ensure_ascii=False)},"description":{json.dumps(cfg['og'], ensure_ascii=False)},"datePublished":"{ymd}","author":{{"@type":"Person","name":"えいこう（8150）"}},"publisher":{{"@type":"Organization","name":"えいこうの家庭菜園ノート"}},"mainEntityOfPage":"https://kateisaien-note.com/articles/{cfg['slug']}.html"}}
+{{"@context":"https://schema.org","@type":"BlogPosting","headline":{json.dumps(re.sub(r'[【】「」🌱🍓🍂❄️🧄🧅🥬🥕]', '', title), ensure_ascii=False)},"description":{json.dumps(cfg['og'], ensure_ascii=False)},"image":{json.dumps(imgurl)},"datePublished":"{ymd}","author":{{"@type":"Person","name":"えいこう（8150）"}},"publisher":{{"@type":"Organization","name":"えいこうの家庭菜園ノート"}},"mainEntityOfPage":"https://kateisaien-note.com/articles/{cfg['slug']}"}}
 </script>
 </head>
 <body>
