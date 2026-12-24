@@ -7,3 +7,6 @@ scripts/rk_backup_before_id/
 images/**/*.png
 *.bak-*
 記事設定/_予約公開ログ.txt
+
+# Pythonの実行跡。残ると「未コミットの変更あり」で自動公開が止まる（2026-12-25）
+__pycache__/
